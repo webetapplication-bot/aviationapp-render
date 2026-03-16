@@ -60,4 +60,11 @@ public class ConsolePrinter {
     private static double normalizeAngle(double angleDeg) {
         return (angleDeg % 360.0 + 360.0) % 360.0;
     }
+
+    public static void afficherEnteteBalayage(double headingDeg) {
+        System.out.println();
+        System.out.println("==================================================");
+        System.out.println("BALAYAGE - Orientation simulée : " + String.format("%.2f°", headingDeg));
+        System.out.println("==================================================");
+    }
 }

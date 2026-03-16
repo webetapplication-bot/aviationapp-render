@@ -15,8 +15,7 @@ public class AppMain {
     public static void main(String[] args) {
         try {
             SensorService sensorService = new SensorService();
-
-            UserPosition utilisateur = sensorService.getSimulatedUserPosition();
+            AircraftController controller = new AircraftController();
 
             FilterCriteria criteria = new FilterCriteria(
                     AppConfig.DEFAULT_RADIUS_KM,
@@ -27,15 +26,44 @@ public class AppMain {
             criteria.setMaxResults(AppConfig.DEFAULT_MAX_RESULTS);
             criteria.setMinAltitudeMeters(AppConfig.DEFAULT_MIN_ALTITUDE_METERS);
 
-            AircraftController controller = new AircraftController();
-            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
+            if (AppConfig.ENABLE_SCAN_MODE) {
+                lancerModeBalayage(sensorService, controller, criteria);
+            } else {
+                UserPosition utilisateur = sensorService.getSimulatedUserPosition();
 
-            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
-            ConsolePrinter.afficherListeAvions(avionsVisibles);
+                List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
+
+                ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
+                ConsolePrinter.afficherListeAvions(avionsVisibles);
+            }
 
         } catch (Exception e) {
             System.err.println("Erreur : " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    private static void lancerModeBalayage(SensorService sensorService,
+                                           AircraftController controller,
+                                           FilterCriteria criteria) throws Exception {
+
+        double start = AppConfig.SCAN_START_HEADING_DEG;
+        double end = AppConfig.SCAN_END_HEADING_DEG;
+        double step = AppConfig.SCAN_STEP_DEG;
+
+        if (step <= 0) {
+            throw new IllegalArgumentException("Le pas de balayage doit être strictement positif.");
+        }
+
+        for (double heading = start; heading < end; heading += step) {
+            UserPosition utilisateur = sensorService.getSimulatedUserPosition(heading);
+
+            ConsolePrinter.afficherEnteteBalayage(utilisateur.getHeadingDeg());
+
+            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
+
+            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
+            ConsolePrinter.afficherListeAvions(avionsVisibles);
         }
     }
 }
