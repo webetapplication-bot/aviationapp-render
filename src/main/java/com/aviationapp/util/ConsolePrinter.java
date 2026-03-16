@@ -11,12 +11,23 @@ public class ConsolePrinter {
     public static void afficherResumeRecherche(UserPosition utilisateur,
                                                FilterCriteria criteria,
                                                int totalResultats) {
+
+        double demiAngle = criteria.getViewAngleDeg() / 2.0;
+        double debutSecteur = normalizeAngle(utilisateur.getHeadingDeg() - demiAngle);
+        double finSecteur = normalizeAngle(utilisateur.getHeadingDeg() + demiAngle);
+
         System.out.println("=== PARAMÈTRES DE RECHERCHE ===");
         System.out.println("Latitude utilisateur  : " + utilisateur.getLatitude());
         System.out.println("Longitude utilisateur : " + utilisateur.getLongitude());
         System.out.println("Orientation téléphone : " + String.format("%.2f°", utilisateur.getHeadingDeg()));
         System.out.println("Rayon max             : " + String.format("%.2f km", criteria.getMaxDistanceKm()));
         System.out.println("Angle de vue          : " + String.format("%.2f°", criteria.getViewAngleDeg()));
+        System.out.println("Secteur observé       : " + String.format("%.2f° -> %.2f°", debutSecteur, finSecteur));
+        System.out.println("Altitude minimale     : " + (
+                criteria.getMinAltitudeMeters() != null
+                        ? String.format("%.0f m", criteria.getMinAltitudeMeters())
+                        : "Aucune"
+        ));
         System.out.println("Avions en vol seuls   : " + (criteria.isOnlyInFlight() ? "Oui" : "Non"));
         System.out.println("Résultats retenus     : " + totalResultats);
         System.out.println("================================");
@@ -44,5 +55,9 @@ public class ConsolePrinter {
             System.out.println("En vue         : " + (avion.isInView() ? "Oui" : "Non"));
             System.out.println("--------------------------------------------------");
         }
+    }
+
+    private static double normalizeAngle(double angleDeg) {
+        return (angleDeg % 360.0 + 360.0) % 360.0;
     }
 }

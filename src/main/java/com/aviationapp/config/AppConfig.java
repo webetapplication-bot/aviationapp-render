@@ -8,6 +8,7 @@ public final class AppConfig {
     public static final double DEFAULT_USER_LATITUDE = 46.3430;
     public static final double DEFAULT_USER_LONGITUDE = -72.5430;
     public static final double DEFAULT_USER_HEADING_DEG = 90.0;
+    public static final double DEFAULT_SENSOR_ROTATION_STEP_DEG = 15.0;
 
     public static final double DEFAULT_RADIUS_KM = 300.0;
     public static final double DEFAULT_VIEW_ANGLE_DEG = 90.0;
