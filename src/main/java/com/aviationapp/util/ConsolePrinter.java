@@ -67,4 +67,21 @@ public class ConsolePrinter {
         System.out.println("BALAYAGE - Orientation simulée : " + String.format("%.2f°", headingDeg));
         System.out.println("==================================================");
     }
+    public static void afficherResumeGlobalBalayage(java.util.Map<Double, Integer> resultatsParOrientation) {
+        System.out.println();
+        System.out.println("==================================================");
+        System.out.println("RÉSUMÉ GLOBAL DU BALAYAGE");
+        System.out.println("==================================================");
+
+        for (java.util.Map.Entry<Double, Integer> entry : resultatsParOrientation.entrySet()) {
+            System.out.println(
+                    String.format("%.2f°", entry.getKey()) +
+                            " -> " +
+                            entry.getValue() +
+                            (entry.getValue() <= 1 ? " avion" : " avions")
+            );
+        }
+
+        System.out.println("==================================================");
+    }
 }

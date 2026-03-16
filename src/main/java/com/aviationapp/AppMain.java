@@ -8,7 +8,9 @@ import com.aviationapp.model.UserPosition;
 import com.aviationapp.service.SensorService;
 import com.aviationapp.util.ConsolePrinter;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AppMain {
 
@@ -55,6 +57,8 @@ public class AppMain {
             throw new IllegalArgumentException("Le pas de balayage doit être strictement positif.");
         }
 
+        Map<Double, Integer> resultatsParOrientation = new LinkedHashMap<>();
+
         for (double heading = start; heading < end; heading += step) {
             UserPosition utilisateur = sensorService.getSimulatedUserPosition(heading);
 
@@ -64,6 +68,10 @@ public class AppMain {
 
             ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
             ConsolePrinter.afficherListeAvions(avionsVisibles);
+
+            resultatsParOrientation.put(utilisateur.getHeadingDeg(), avionsVisibles.size());
         }
+
+        ConsolePrinter.afficherResumeGlobalBalayage(resultatsParOrientation);
     }
 }
