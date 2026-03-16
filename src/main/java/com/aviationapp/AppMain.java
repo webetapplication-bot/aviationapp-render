@@ -26,6 +26,7 @@ public class AppMain {
 
             criteria.setOnlyInFlight(AppConfig.DEFAULT_ONLY_IN_FLIGHT);
             criteria.setMaxResults(AppConfig.DEFAULT_MAX_RESULTS);
+            criteria.setMinAltitudeMeters(AppConfig.DEFAULT_MIN_ALTITUDE_METERS);
 
             if (criteria.getViewAngleDeg() >= 360.0) {
                 System.out.println("Note : angle de vue = 360°, donc toutes les directions autour de l'utilisateur sont acceptées.");

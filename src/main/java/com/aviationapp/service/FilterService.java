@@ -82,4 +82,24 @@ public class FilterService {
 
         return result;
     }
+
+    public List<Aircraft> filterByAltitude(List<Aircraft> aircraftList, Double minAltitude) {
+
+        if (minAltitude == null) {
+            return aircraftList;
+        }
+
+        List<Aircraft> result = new ArrayList<>();
+
+        for (Aircraft aircraft : aircraftList) {
+
+            Double altitude = aircraft.getAltitude();
+
+            if (altitude != null && altitude >= minAltitude) {
+                result.add(aircraft);
+            }
+        }
+
+        return result;
+    }
 }

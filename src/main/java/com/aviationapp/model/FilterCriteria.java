@@ -6,6 +6,7 @@ public class FilterCriteria {
     private double viewAngleDeg;
     private boolean onlyInFlight = true;
     private int maxResults = Integer.MAX_VALUE;
+    private Double minAltitudeMeters;
 
     public FilterCriteria(double maxDistanceKm, double viewAngleDeg) {
         this.maxDistanceKm = maxDistanceKm;
@@ -42,5 +43,12 @@ public class FilterCriteria {
 
     public void setMaxResults(int maxResults) {
         this.maxResults = maxResults;
+    }
+    public Double getMinAltitudeMeters() {
+        return minAltitudeMeters;
+    }
+
+    public void setMinAltitudeMeters(Double minAltitudeMeters) {
+        this.minAltitudeMeters = minAltitudeMeters;
     }
 }

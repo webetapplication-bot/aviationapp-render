@@ -45,6 +45,9 @@ public class AircraftQueryService {
         currentList = filterService.filterByDistance(currentList, criteria.getMaxDistanceKm());
         System.out.println("Après filtre rayon : " + currentList.size());
 
+        currentList = filterService.filterByAltitude(currentList, criteria.getMinAltitudeMeters());
+        System.out.println("Après filtre altitude : " + currentList.size());
+
         currentList = filterService.filterByDirection(currentList, user, criteria.getViewAngleDeg());
         System.out.println("Après filtre angle : " + currentList.size());
 
