@@ -1,7 +1,9 @@
 package com.aviationapp;
 
+import com.aviationapp.config.AppConfig;
 import com.aviationapp.controller.AircraftController;
 import com.aviationapp.model.Aircraft;
+import com.aviationapp.model.FilterCriteria;
 import com.aviationapp.model.UserPosition;
 import com.aviationapp.util.ConsolePrinter;
 
@@ -12,21 +14,27 @@ public class AppMain {
     public static void main(String[] args) {
         try {
             UserPosition utilisateur = new UserPosition(
-                    46.3430,
-                    -72.5430,
-                    90.0
+                    AppConfig.DEFAULT_USER_LATITUDE,
+                    AppConfig.DEFAULT_USER_LONGITUDE,
+                    AppConfig.DEFAULT_USER_HEADING_DEG
             );
 
-            double rayonKm = 300.0;
-            double angleVueDeg = 360.0;
+            FilterCriteria criteria = new FilterCriteria(
+                    AppConfig.DEFAULT_RADIUS_KM,
+                    AppConfig.DEFAULT_VIEW_ANGLE_DEG
+            );
+
+            criteria.setOnlyInFlight(AppConfig.DEFAULT_ONLY_IN_FLIGHT);
+            criteria.setMaxResults(AppConfig.DEFAULT_MAX_RESULTS);
+
+            if (criteria.getViewAngleDeg() >= 360.0) {
+                System.out.println("Note : angle de vue = 360°, donc toutes les directions autour de l'utilisateur sont acceptées.");
+            }
 
             AircraftController controller = new AircraftController();
-            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(
-                    utilisateur,
-                    rayonKm,
-                    angleVueDeg
-            );
+            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
 
+            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
             ConsolePrinter.afficherListeAvions(avionsVisibles);
 
         } catch (Exception e) {

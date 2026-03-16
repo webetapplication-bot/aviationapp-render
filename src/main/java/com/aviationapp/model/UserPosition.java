@@ -1,6 +1,7 @@
 package com.aviationapp.model;
 
 public class UserPosition {
+
     private double latitude;
     private double longitude;
     private double headingDeg;
@@ -15,8 +16,16 @@ public class UserPosition {
         return latitude;
     }
 
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
     public double getLongitude() {
         return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
     }
 
     public double getHeadingDeg() {

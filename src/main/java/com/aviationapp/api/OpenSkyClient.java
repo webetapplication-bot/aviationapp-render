@@ -1,6 +1,8 @@
 package com.aviationapp.api;
 
+import com.aviationapp.config.AppConfig;
 import com.aviationapp.model.Aircraft;
+import com.aviationapp.model.SearchArea;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -15,12 +17,12 @@ public class OpenSkyClient {
         this.apiClient = new ApiClient();
     }
 
-    public List<Aircraft> fetchAircraft(double minLat, double maxLat, double minLon, double maxLon) throws Exception {
-        String url = "https://opensky-network.org/api/states/all"
-                + "?lamin=" + minLat
-                + "&lamax=" + maxLat
-                + "&lomin=" + minLon
-                + "&lomax=" + maxLon;
+    public List<Aircraft> fetchAircraft(SearchArea area) throws Exception {
+        String url = AppConfig.OPENSKY_STATES_URL
+                + "?lamin=" + area.getMinLat()
+                + "&lamax=" + area.getMaxLat()
+                + "&lomin=" + area.getMinLon()
+                + "&lomax=" + area.getMaxLon();
 
         String json = apiClient.get(url);
 
@@ -63,6 +65,7 @@ public class OpenSkyClient {
                     trueTrack
             );
 
+            aircraft.setSource("OpenSky");
             aircraftList.add(aircraft);
         }
 

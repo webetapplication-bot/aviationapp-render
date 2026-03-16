@@ -1,10 +1,26 @@
 package com.aviationapp.util;
 
 import com.aviationapp.model.Aircraft;
+import com.aviationapp.model.FilterCriteria;
+import com.aviationapp.model.UserPosition;
 
 import java.util.List;
 
 public class ConsolePrinter {
+
+    public static void afficherResumeRecherche(UserPosition utilisateur,
+                                               FilterCriteria criteria,
+                                               int totalResultats) {
+        System.out.println("=== PARAMÈTRES DE RECHERCHE ===");
+        System.out.println("Latitude utilisateur  : " + utilisateur.getLatitude());
+        System.out.println("Longitude utilisateur : " + utilisateur.getLongitude());
+        System.out.println("Orientation téléphone : " + String.format("%.2f°", utilisateur.getHeadingDeg()));
+        System.out.println("Rayon max             : " + String.format("%.2f km", criteria.getMaxDistanceKm()));
+        System.out.println("Angle de vue          : " + String.format("%.2f°", criteria.getViewAngleDeg()));
+        System.out.println("Avions en vol seuls   : " + (criteria.isOnlyInFlight() ? "Oui" : "Non"));
+        System.out.println("Résultats retenus     : " + totalResultats);
+        System.out.println("================================");
+    }
 
     public static void afficherListeAvions(List<Aircraft> avions) {
         if (avions.isEmpty()) {
@@ -16,12 +32,16 @@ public class ConsolePrinter {
         System.out.println("--------------------------------------------------");
 
         for (Aircraft avion : avions) {
-            System.out.println("Callsign : " + avion.getCallsign());
-            System.out.println("ICAO24   : " + avion.getIcao24());
-            System.out.println("Pays     : " + avion.getOriginCountry());
-            System.out.println("Distance : " + String.format("%.2f km", avion.getDistanceKm()));
-            System.out.println("Direction: " + String.format("%.2f°", avion.getDirectionDeg()));
-            System.out.println("Altitude : " + (avion.getAltitude() != null ? String.format("%.0f m", avion.getAltitude()) : "N/A"));
+            System.out.println("Callsign       : " + avion.getDisplayCallsign());
+            System.out.println("ICAO24         : " + (avion.getIcao24() != null ? avion.getIcao24() : "N/A"));
+            System.out.println("Pays           : " + (avion.getOriginCountry() != null ? avion.getOriginCountry() : "N/A"));
+            System.out.println("Source         : " + (avion.getSource() != null ? avion.getSource() : "N/A"));
+            System.out.println("Distance       : " + String.format("%.2f km", avion.getDistanceKm()));
+            System.out.println("Direction      : " + String.format("%.2f°", avion.getDirectionDeg()));
+            System.out.println("Angle relatif  : " + String.format("%.2f°", avion.getRelativeAngleDeg()));
+            System.out.println("Altitude       : " + (avion.getAltitude() != null ? String.format("%.0f m", avion.getAltitude()) : "N/A"));
+            System.out.println("Vitesse        : " + (avion.getVelocity() != null ? String.format("%.2f m/s", avion.getVelocity()) : "N/A"));
+            System.out.println("En vue         : " + (avion.isInView() ? "Oui" : "Non"));
             System.out.println("--------------------------------------------------");
         }
     }
