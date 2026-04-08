@@ -3,6 +3,7 @@ package com.aviationapp;
 import com.aviationapp.config.AppConfig;
 import com.aviationapp.controller.AircraftController;
 import com.aviationapp.model.Aircraft;
+import com.aviationapp.model.AircraftDetails;
 import com.aviationapp.model.FilterCriteria;
 import com.aviationapp.model.UserPosition;
 import com.aviationapp.service.SensorService;
@@ -32,16 +33,34 @@ public class AppMain {
                 lancerModeBalayage(sensorService, controller, criteria);
             } else {
                 UserPosition utilisateur = sensorService.getSimulatedUserPosition();
-
-                List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
-
-                ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
-                ConsolePrinter.afficherListeAvions(avionsVisibles);
+                executerModeSimple(utilisateur, controller, criteria);
             }
 
         } catch (Exception e) {
             System.err.println("Erreur : " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    private static void executerModeSimple(UserPosition utilisateur,
+                                           AircraftController controller,
+                                           FilterCriteria criteria) throws Exception {
+
+        if (!AppConfig.ENABLE_AIRCRAFT_ENRICHMENT) {
+            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
+            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
+            ConsolePrinter.afficherListeAvions(avionsVisibles);
+            return;
+        }
+
+        if (AppConfig.ENRICH_ONLY_FIRST_AIRCRAFT_FOR_VALIDATION) {
+            List<AircraftDetails> avionValide = controller.getVisibleAircraftDetailsFirstOnly(utilisateur, criteria);
+            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionValide.size());
+            ConsolePrinter.afficherListeAvionsEnrichis(avionValide);
+        } else {
+            List<AircraftDetails> avionsEnrichis = controller.getVisibleAircraftDetails(utilisateur, criteria);
+            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsEnrichis.size());
+            ConsolePrinter.afficherListeAvionsEnrichis(avionsEnrichis);
         }
     }
 
@@ -64,12 +83,22 @@ public class AppMain {
 
             ConsolePrinter.afficherEnteteBalayage(utilisateur.getHeadingDeg());
 
-            List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
-
-            ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
-            ConsolePrinter.afficherListeAvions(avionsVisibles);
-
-            resultatsParOrientation.put(utilisateur.getHeadingDeg(), avionsVisibles.size());
+            if (!AppConfig.ENABLE_AIRCRAFT_ENRICHMENT) {
+                List<Aircraft> avionsVisibles = controller.getVisibleAircraft(utilisateur, criteria);
+                ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsVisibles.size());
+                ConsolePrinter.afficherListeAvions(avionsVisibles);
+                resultatsParOrientation.put(utilisateur.getHeadingDeg(), avionsVisibles.size());
+            } else if (AppConfig.ENRICH_ONLY_FIRST_AIRCRAFT_FOR_VALIDATION) {
+                List<AircraftDetails> avionValide = controller.getVisibleAircraftDetailsFirstOnly(utilisateur, criteria);
+                ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionValide.size());
+                ConsolePrinter.afficherListeAvionsEnrichis(avionValide);
+                resultatsParOrientation.put(utilisateur.getHeadingDeg(), avionValide.size());
+            } else {
+                List<AircraftDetails> avionsEnrichis = controller.getVisibleAircraftDetails(utilisateur, criteria);
+                ConsolePrinter.afficherResumeRecherche(utilisateur, criteria, avionsEnrichis.size());
+                ConsolePrinter.afficherListeAvionsEnrichis(avionsEnrichis);
+                resultatsParOrientation.put(utilisateur.getHeadingDeg(), avionsEnrichis.size());
+            }
         }
 
         ConsolePrinter.afficherResumeGlobalBalayage(resultatsParOrientation);

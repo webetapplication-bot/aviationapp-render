@@ -3,16 +3,22 @@ package com.aviationapp.api;
 import com.aviationapp.config.AppConfig;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.Map;
 
 public class ApiClient {
 
     public String get(String urlString) throws Exception {
+        return get(urlString, Collections.emptyMap());
+    }
+
+    public String get(String urlString, Map<String, String> headers) throws Exception {
         HttpURLConnection connection = null;
-        BufferedReader reader = null;
 
         try {
             URL url = new URL(urlString);
@@ -21,17 +27,48 @@ public class ApiClient {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(AppConfig.HTTP_CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(AppConfig.HTTP_READ_TIMEOUT_MS);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("User-Agent", "AviationApp/3.0");
+
+            if (headers != null) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    if (entry.getKey() != null && entry.getValue() != null) {
+                        connection.setRequestProperty(entry.getKey(), entry.getValue());
+                    }
+                }
+            }
 
             int responseCode = connection.getResponseCode();
 
-            reader = new BufferedReader(
-                    new InputStreamReader(
-                            responseCode >= 200 && responseCode < 300
-                                    ? connection.getInputStream()
-                                    : connection.getErrorStream(),
-                            StandardCharsets.UTF_8
-                    )
-            );
+            InputStream stream =
+                    (responseCode >= 200 && responseCode < 300)
+                            ? connection.getInputStream()
+                            : connection.getErrorStream();
+
+            String responseBody = readStream(stream);
+
+            if (responseCode < 200 || responseCode >= 300) {
+                throw new RuntimeException(
+                        "Erreur HTTP " + responseCode + " pour " + urlString + " : " + responseBody
+                );
+            }
+
+            return responseBody;
+
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private String readStream(InputStream stream) throws Exception {
+        if (stream == null) {
+            return "";
+        }
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
 
             StringBuilder response = new StringBuilder();
             String line;
@@ -40,19 +77,7 @@ public class ApiClient {
                 response.append(line);
             }
 
-            if (responseCode < 200 || responseCode >= 300) {
-                throw new RuntimeException("Erreur HTTP : " + responseCode + " - " + response);
-            }
-
             return response.toString();
-
-        } finally {
-            if (reader != null) {
-                reader.close();
-            }
-            if (connection != null) {
-                connection.disconnect();
-            }
         }
     }
 }
