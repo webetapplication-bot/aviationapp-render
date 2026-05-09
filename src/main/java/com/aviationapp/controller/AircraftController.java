@@ -1,7 +1,6 @@
 package com.aviationapp.controller;
 
 import com.aviationapp.api.AdsbLolClient;
-import com.aviationapp.api.OpenAipClient;
 import com.aviationapp.api.OpenSkyClient;
 import com.aviationapp.model.Aircraft;
 import com.aviationapp.model.AircraftDetails;
@@ -25,17 +24,16 @@ public class AircraftController {
         OpenSkyClient openSkyClient = new OpenSkyClient();
 
         AdsbLolClient adsbLolClient = new AdsbLolClient();
-        OpenAipClient openAipClient = new OpenAipClient();
 
         this.aircraftQueryService = new AircraftQueryService(
                 openSkyClient,
+                adsbLolClient,
                 geoService,
                 filterService
         );
 
         this.aircraftEnrichmentService = new AircraftEnrichmentService(
-                adsbLolClient,
-                openAipClient
+                adsbLolClient
         );
     }
 

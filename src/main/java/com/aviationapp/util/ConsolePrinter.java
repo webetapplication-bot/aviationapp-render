@@ -73,7 +73,7 @@ public class ConsolePrinter {
             System.out.println("Type d’avion     : " + safeText(details.getAircraftType()));
             System.out.println("Modèle           : " + safeText(details.getAircraftModel()));
             System.out.println("Compagnie        : " + chooseAirlineOrOperator(details));
-            System.out.println("Aéroport proche  : " + safeAirport(details));
+            //System.out.println("Aéroport proche  : " + safeAirport(details));
             System.out.println("Distance avion   : " + formatDouble(aircraft.getDistanceKm()) + " km");
             System.out.println("Direction        : " + formatDouble(aircraft.getDirectionDeg()) + "°");
             System.out.println("Résumé           : " + safeText(details.getUserFriendlyDescription()));

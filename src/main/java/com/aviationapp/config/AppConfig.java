@@ -22,6 +22,9 @@ public final class AppConfig {
     public static final int HTTP_READ_TIMEOUT_MS = 10000;
 
     public static final String OPENSKY_STATES_URL = "https://opensky-network.org/api/states/all";
+    public static final String OPENSKY_BEARER_TOKEN = System.getenv("OPENSKY_BEARER_TOKEN");
+    public static final boolean ENABLE_ADSB_LOL_AIRCRAFT_FALLBACK = true;
+    public static final boolean ENABLE_DEMO_AIRCRAFT_FALLBACK = true;
 
     public static final Double DEFAULT_MIN_ALTITUDE_METERS = 1000.0;
 
@@ -33,23 +36,24 @@ public final class AppConfig {
     // =========================
     // V3 - enrichissement
     // =========================
-
-    // Permet de tester d'abord l'enrichissement sur un seul avion visible
     public static final boolean ENRICH_ONLY_FIRST_AIRCRAFT_FOR_VALIDATION = true;
-
-    // Si false, on enrichit toute la liste
     public static final boolean ENABLE_AIRCRAFT_ENRICHMENT = true;
-
-    // Pour faciliter les tests même sans vraies API
     public static final boolean USE_MOCK_ENRICHMENT = false;
 
-
     public static final String ADSB_LOL_V2_BASE_URL = "https://api.adsb.lol/v2";
+    public static final double ADSB_LOL_MAX_RADIUS_NM = 250.0;
 
-    // OpenAIP
-    public static final String OPENAIP_BASE_URL = "https://api.core.openaip.net/api";
-    public static final String OPENAIP_API_KEY = "9eadb82ecae7610afc0c7710055a6952";
+    // =========================
+    // OpenAIP - vraie API
+    // =========================
+    /*public static final String OPENAIP_BASE_URL = "https://api.core.openaip.net/api";
 
-    // Rayon pour chercher un contexte proche
+    // clé configuré sur windows
+
+    public static final String OPENAIP_API_KEY = System.getenv("OPENAIP_API_KEY");
+
     public static final double OPENAIP_NEARBY_RADIUS_KM = 150.0;
+
+
+    public static final int OPENAIP_LIMIT = 25; */
 }

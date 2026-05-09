@@ -7,7 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class OpenSkyClient {
 
@@ -24,7 +26,7 @@ public class OpenSkyClient {
                 + "&lomin=" + area.getMinLon()
                 + "&lomax=" + area.getMaxLon();
 
-        String json = apiClient.get(url);
+        String json = apiClient.get(url, buildHeaders());
 
         JSONObject root = new JSONObject(json);
         JSONArray states = root.optJSONArray("states");
@@ -70,5 +72,15 @@ public class OpenSkyClient {
         }
 
         return aircraftList;
+    }
+
+    private Map<String, String> buildHeaders() {
+        String bearerToken = AppConfig.OPENSKY_BEARER_TOKEN;
+
+        if (bearerToken == null || bearerToken.isBlank()) {
+            return Collections.emptyMap();
+        }
+
+        return Map.of("Authorization", "Bearer " + bearerToken.trim());
     }
 }

@@ -48,8 +48,11 @@ public class ApiClient {
             String responseBody = readStream(stream);
 
             if (responseCode < 200 || responseCode >= 300) {
-                throw new RuntimeException(
-                        "Erreur HTTP " + responseCode + " pour " + urlString + " : " + responseBody
+                throw new ApiException(
+                        responseCode,
+                        urlString,
+                        responseBody,
+                        parseRetryAfterSeconds(connection)
                 );
             }
 
@@ -78,6 +81,31 @@ public class ApiClient {
             }
 
             return response.toString();
+        }
+    }
+
+    private Integer parseRetryAfterSeconds(HttpURLConnection connection) {
+        Integer openskyRetryAfter = parsePositiveInteger(
+                connection.getHeaderField("X-Rate-Limit-Retry-After-Seconds")
+        );
+
+        if (openskyRetryAfter != null) {
+            return openskyRetryAfter;
+        }
+
+        return parsePositiveInteger(connection.getHeaderField("Retry-After"));
+    }
+
+    private Integer parsePositiveInteger(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        try {
+            int parsedValue = Integer.parseInt(value.trim());
+            return parsedValue >= 0 ? parsedValue : null;
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

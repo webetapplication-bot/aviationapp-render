@@ -37,3 +37,12 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+## Unity ###
+AviationAR/Library/
+AviationAR/Temp/
+AviationAR/Logs/
+AviationAR/UserSettings/
+AviationAR/*.csproj
+AviationAR/*.slnx
+AviationAR/.vscode/
