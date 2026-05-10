@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: aviationapp-server
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

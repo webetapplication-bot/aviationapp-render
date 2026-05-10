@@ -34,18 +34,75 @@ public class AviationHttpServer {
     }
 
     public static void main(String[] args) throws Exception {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : DEFAULT_PORT;
+        int port = resolvePort(args);
         new AviationHttpServer().start(port);
     }
 
     public void start(int port) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
+        server.createContext("/", this::handleRoot);
+        server.createContext("/health", this::handleHealth);
         server.createContext("/api/aircraft/visible", this::handleVisibleAircraft);
         server.setExecutor(null);
         server.start();
 
-        System.out.println("Aviation HTTP server started on http://localhost:" + port);
-        System.out.println("Unity endpoint: http://localhost:" + port + "/api/aircraft/visible");
+        System.out.println("Aviation HTTP server started on 0.0.0.0:" + port);
+        System.out.println("Unity endpoint: /api/aircraft/visible");
+    }
+
+    private static int resolvePort(String[] args) {
+        if (args.length > 0 && !args[0].isBlank()) {
+            return Integer.parseInt(args[0]);
+        }
+
+        String envPort = System.getenv("PORT");
+        if (envPort != null && !envPort.isBlank()) {
+            return Integer.parseInt(envPort);
+        }
+
+        return DEFAULT_PORT;
+    }
+
+    private void handleRoot(HttpExchange exchange) throws IOException {
+        addCorsHeaders(exchange);
+
+        if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+            return;
+        }
+
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendJson(exchange, 405, errorJson("Method not allowed. Use GET."));
+            return;
+        }
+
+        JSONObject response = new JSONObject();
+        response.put("name", "Aviation HTTP Server");
+        response.put("status", "ok");
+        response.put("health", "/health");
+        response.put("visibleAircraft", "/api/aircraft/visible");
+        sendJson(exchange, 200, response);
+    }
+
+    private void handleHealth(HttpExchange exchange) throws IOException {
+        addCorsHeaders(exchange);
+
+        if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+            return;
+        }
+
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendJson(exchange, 405, errorJson("Method not allowed. Use GET."));
+            return;
+        }
+
+        JSONObject response = new JSONObject();
+        response.put("status", "ok");
+        response.put("generatedAt", Instant.now().toString());
+        sendJson(exchange, 200, response);
     }
 
     private void handleVisibleAircraft(HttpExchange exchange) throws IOException {

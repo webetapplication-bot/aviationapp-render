@@ -1,0 +1,13 @@
+.git
+.idea
+.vscode
+target
+qa_render
+tools
+docs
+AviationAR
+UnityAviationApp
+*.iml
+*.ipr
+*.iws
+*.log
